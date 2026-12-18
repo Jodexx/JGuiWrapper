@@ -2,8 +2,8 @@ dependencies {
     paperweight.paperDevBundle("1.19.2-R0.1-SNAPSHOT")
 }
 
-java {
-    toolchain {
+paperweight {
+    javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(17)
     }
 }

@@ -2,6 +2,7 @@ val excludedProjects = listOf(":paper:nms:v1_16_R3")
 
 dependencies {
     api(project(":paper:paper-api"))
+    implementation(rootProject.libs.reflection.remapper)
 }
 
 tasks.jar {
@@ -27,6 +28,7 @@ tasks.jar {
 subprojects {
     dependencies {
         compileOnly(project(":paper:paper-api"))
+        compileOnly(rootProject.libs.reflection.remapper)
     }
 
     if (!excludedProjects.contains(path)) {

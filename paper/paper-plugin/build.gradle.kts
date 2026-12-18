@@ -1,6 +1,6 @@
 plugins {
-    id("xyz.jpenilla.run-paper") version "3.0.2"
     id("com.gradleup.shadow")
+    alias(libs.plugins.run.paper)
 }
 
 dependencies {

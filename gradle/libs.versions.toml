@@ -1,0 +1,10 @@
+[versions]
+run-paper = "3.1.0"
+reflection-remapper = "0.1.3"
+
+[libraries]
+reflection-remapper = { module = "xyz.jpenilla:reflection-remapper", version.ref = "reflection-remapper" }
+
+[plugins]
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
+
