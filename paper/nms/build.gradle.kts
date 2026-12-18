@@ -2,7 +2,6 @@ val excludedProjects = listOf(":paper:nms:v1_16_R3")
 
 dependencies {
     api(project(":paper:paper-api"))
-    implementation(rootProject.libs.reflection.remapper)
 }
 
 tasks.jar {

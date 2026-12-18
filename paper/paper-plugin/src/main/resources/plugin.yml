@@ -8,3 +8,5 @@ commands:
   jguiwrapper:
     permission: jguiwrapper.gui
 softdepend: ["PlaceholderAPI"]
+libraries:
+  - xyz.jpenilla:reflection-remapper:0.1.3
