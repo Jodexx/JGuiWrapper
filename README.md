@@ -20,8 +20,8 @@ JGuiWrapper provides a unified API for creating and managing inventory-based GUI
 
 | Platform                                                                                                                                       | Version             | Java     |
 |------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|----------|
-| <img src="https://assets.papermc.io/brand/papermc_logo.min.svg" height="16" width="16" alt="PaperMC icon"> [PaperMC](https://papermc.io)       | 1.16.5 – 1.21.11    | Java 16+ |
-| <img src="https://minestom.net/minestom-logo.png" height="16" width="16" alt="Minestom icon"> [Minestom](https://github.com/minestom/Minestom) | 2026.04.13-1.21.11+ | Java 25+ |
+| <img src="https://assets.papermc.io/brand/papermc_logo.min.svg" height="16" width="16" alt="PaperMC icon"> [PaperMC](https://papermc.io)       | 1.16.5 – 26.4.1    | Java 16+ |
+| <img src="https://minestom.net/minestom-logo.png" height="16" width="16" alt="Minestom icon"> [Minestom](https://github.com/minestom/Minestom) | 2026.12.17a-26.4.1 | Java 25+ |
 
 ---
 
@@ -61,7 +61,7 @@ JGuiWrapper is installed as a separate plugin on the server. Your plugin referen
 <dependency>
     <groupId>com.github.Jodexx.JGuiWrapper</groupId>
     <artifactId>api</artifactId>
-    <version>v1.0.0.9</version>
+    <version>v1.0.1.0</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -69,7 +69,7 @@ JGuiWrapper is installed as a separate plugin on the server. Your plugin referen
 **Gradle (Kotlin DSL)**
 ```kotlin
 dependencies {
-    compileOnly("com.github.Jodexx.JGuiWrapper:api:v1.0.0.9")
+    compileOnly("com.github.Jodexx.JGuiWrapper:api:v1.0.1.0")
 }
 ```
 
@@ -82,22 +82,22 @@ The library is shaded directly into your plugin jar. No separate JGuiWrapper plu
 <dependency>
     <groupId>com.github.Jodexx.JGuiWrapper</groupId>
     <artifactId>common</artifactId>
-    <version>v1.0.0.9</version>
+    <version>v1.0.1.0</version>
 </dependency>
 
 <!-- Optional: NMS support for advanced title management -->
 <dependency>
     <groupId>com.github.Jodexx.JGuiWrapper</groupId>
     <artifactId>nms</artifactId>
-    <version>v1.0.0.9</version>
+    <version>v1.0.1.0</version>
 </dependency>
 ```
 
 **Gradle (Kotlin DSL)**
 ```kotlin
 dependencies {
-    implementation("com.github.Jodexx.JGuiWrapper:common:v1.0.0.9")
-    implementation("com.github.Jodexx.JGuiWrapper:nms:v1.0.0.9") // optional: NMS title support
+    implementation("com.github.Jodexx.JGuiWrapper:common:v1.0.1.0")
+    implementation("com.github.Jodexx.JGuiWrapper:nms:v1.0.1.0") // optional: NMS title support
 }
 ```
 
@@ -120,7 +120,7 @@ public void onEnable() {
 **Gradle (Kotlin DSL)**
 ```kotlin
 dependencies {
-    implementation("com.github.Jodexx.JGuiWrapper:minestom:v1.0.0.9")
+    implementation("com.github.Jodexx.JGuiWrapper:minestom:v1.0.1.0")
 }
 ```
 
