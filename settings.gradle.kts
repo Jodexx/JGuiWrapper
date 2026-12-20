@@ -17,6 +17,7 @@ include(
     ":api",
     ":common",
     ":paper:paper-api",
+    ":paper:paper-common",
     ":paper:paper-plugin",
 
     ":paper:nms",
@@ -30,6 +31,5 @@ include(
     ":paper:nms:v1_21_R1",
     ":paper:nms:v1_21_R6",
 
-    ":paper:paper-common"
+    ":minestom"
 )
-include("minestom")

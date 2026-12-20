@@ -10,6 +10,7 @@ public class PlaceholderEngineImpl extends AbstractPlaceholderEngine {
 
     @Override
     public @NotNull Component process0(@NotNull Component input, @Nullable User player) {
+        // Minestom does not have a PlaceholderAPI
         return input;
     }
 
