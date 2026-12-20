@@ -29,9 +29,10 @@ public class NMSMatcher {
         VERSIONS.put("1.21.9", "1_21_R6");
         VERSIONS.put("1.21.10", "1_21_R6");
         VERSIONS.put("1.21.11", "1_21_R6"); // actually R7
+        VERSIONS.put("26.1", "26_1");
     }
 
-    private static final String NEWEST_VERSION = "1_21_R6";
+    private static final String NEWEST_VERSION = "26_1";
 
     private static boolean initialized = false;
     private static NMSWrapper wrapper;

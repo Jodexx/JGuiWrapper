@@ -37,6 +37,7 @@ include(
     ":paper:nms:v1_21_R4",
     ":paper:nms:v1_21_R5",
     ":paper:nms:v1_21_R6",
+    ":paper:nms:v26_1",
 
     ":paper:paper-common"
 )
