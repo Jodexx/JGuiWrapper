@@ -88,7 +88,7 @@ public class MinestomItemWrapper extends ItemWrapper {
             // to improve?
             builder.set(
                     DataComponents.TOOLTIP_DISPLAY,
-                    new TooltipDisplay(false, Set.of(DataComponents.ENCHANTMENTS))
+                    new TooltipDisplay(true, false, Set.of(DataComponents.ENCHANTMENTS))
             );
             builder.set(DataComponents.ENCHANTMENTS, new EnchantmentList(Enchantment.LURE, 1));
         } else {

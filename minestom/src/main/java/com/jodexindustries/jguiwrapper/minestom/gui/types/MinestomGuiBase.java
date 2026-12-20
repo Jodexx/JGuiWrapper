@@ -67,7 +67,7 @@ public abstract class MinestomGuiBase<T extends Gui> extends SimpleGui<T> implem
 
     @Override
     public void updateHolder() {
-        Set<Player> viewers = this.holder().getInventory().getViewers();
+        Set<? extends Player> viewers = this.holder().getInventory().getViewers();
 
         close();
 
