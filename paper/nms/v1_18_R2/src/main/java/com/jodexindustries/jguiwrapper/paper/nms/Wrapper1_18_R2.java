@@ -2,6 +2,7 @@ package com.jodexindustries.jguiwrapper.paper.nms;
 
 import com.jodexindustries.jguiwrapper.paper.api.nms.NMSWrapper;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -18,9 +19,14 @@ import xyz.jpenilla.reflectionremapper.proxy.annotation.Static;
 import xyz.jpenilla.reflectionremapper.proxy.annotation.Type;
 
 public class Wrapper1_18_R2 implements NMSWrapper {
-    
+
+    private static final String CB_PACKAGE = Bukkit.getServer().getClass().getPackage().getName();
     private static final ReflectionProxyFactory PROXY_FACTORY = ReflectionProxyFactory.create(
-            ReflectionRemapper.forReobfMappingsInPaperJar(),
+            ReflectionRemapper.forReobfMappingsInPaperJar().withClassNamePreprocessor(name ->
+                    name.startsWith("org.bukkit.craftbukkit.")
+                            ? CB_PACKAGE + name.substring("org.bukkit.craftbukkit".length())
+                            : name
+            ),
             Wrapper1_18_R2.class.getClassLoader()
     );
 
@@ -118,12 +124,12 @@ public class Wrapper1_18_R2 implements NMSWrapper {
         Object asVanilla(Component component);
     }
 
-    @Proxies(className = "org.bukkit.craftbukkit.v1_18_R2.entity.CraftPlayer")
+    @Proxies(className = "org.bukkit.craftbukkit.entity.CraftPlayer")
     interface CraftPlayerProxy {
         Object getHandle(HumanEntity player);
     }
 
-    @Proxies(className = "org.bukkit.craftbukkit.v1_18_R2.event.CraftEventFactory")
+    @Proxies(className = "org.bukkit.craftbukkit.event.CraftEventFactory")
     interface CraftEventFactoryProxy {
         @Static
         Object callInventoryOpenEvent(
@@ -132,7 +138,7 @@ public class Wrapper1_18_R2 implements NMSWrapper {
         );
     }
 
-    @Proxies(className = "org.bukkit.craftbukkit.v1_18_R2.inventory.CraftContainer")
+    @Proxies(className = "org.bukkit.craftbukkit.inventory.CraftContainer")
     interface CraftContainerProxy {
         @ConstructorInvoker
         Object create(
