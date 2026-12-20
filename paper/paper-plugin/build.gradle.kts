@@ -23,8 +23,12 @@ tasks.build {
 }
 
 tasks.runServer {
-    minecraftVersion("1.16.5")
+    minecraftVersion("26.3")
     jvmArgs("-DPaper.IgnoreJavaVersion=true")
+
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 tasks.withType<ProcessResources>().configureEach {

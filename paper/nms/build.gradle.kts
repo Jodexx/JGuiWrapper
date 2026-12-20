@@ -1,5 +1,3 @@
-val excludedProjects = listOf(":paper:nms:v1_16_R3")
-
 dependencies {
     api(project(":paper:paper-api"))
 }
@@ -9,11 +7,7 @@ tasks.jar {
         if (subproject.parent == project) {
             evaluationDependsOn(subproject.path)
 
-            val task = if (!excludedProjects.contains(subproject.path)) {
-                subproject.tasks.named("reobfJar")
-            } else {
-                subproject.tasks.named("jar")
-            }
+            val task = subproject.tasks.named("jar")
 
             dependsOn(task)
 
@@ -28,14 +22,6 @@ subprojects {
     dependencies {
         compileOnly(project(":paper:paper-api"))
         compileOnly(rootProject.libs.reflection.remapper)
-    }
-
-    if (!excludedProjects.contains(path)) {
-        plugins.apply("io.papermc.paperweight.userdev")
-
-        tasks.named("assemble") {
-            dependsOn(tasks.named("reobfJar"))
-        }
     }
 }
 

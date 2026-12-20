@@ -1,93 +1,221 @@
 package com.jodexindustries.jguiwrapper.paper.nms;
 
 import com.jodexindustries.jguiwrapper.paper.api.nms.NMSWrapper;
-import io.papermc.paper.adventure.PaperAdventure;
 import net.kyori.adventure.text.Component;
-import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
-import org.bukkit.craftbukkit.v1_19_R1.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_19_R1.event.CraftEventFactory;
-import org.bukkit.craftbukkit.v1_19_R1.inventory.CraftContainer;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jpenilla.reflectionremapper.ReflectionRemapper;
+import xyz.jpenilla.reflectionremapper.proxy.ReflectionProxyFactory;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.ConstructorInvoker;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.FieldGetter;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.FieldSetter;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.Proxies;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.Static;
+import xyz.jpenilla.reflectionremapper.proxy.annotation.Type;
 
 public class Wrapper1_19_R1 implements NMSWrapper {
+    
+    private static final ReflectionProxyFactory PROXY_FACTORY = ReflectionProxyFactory.create(
+            ReflectionRemapper.forReobfMappingsInPaperJar(),
+            Wrapper1_19_R1.class.getClassLoader()
+    );
+
+    private static final PaperAdventureProxy PAPER_ADVENTURE = PROXY_FACTORY.reflectionProxy(PaperAdventureProxy.class);
+    private static final CraftPlayerProxy CRAFT_PLAYER = PROXY_FACTORY.reflectionProxy(CraftPlayerProxy.class);
+    private static final CraftEventFactoryProxy CRAFT_EVENT_FACTORY = PROXY_FACTORY.reflectionProxy(CraftEventFactoryProxy.class);
+    private static final CraftContainerProxy CRAFT_CONTAINER = PROXY_FACTORY.reflectionProxy(CraftContainerProxy.class);
+    private static final PlayerProxy PLAYER = PROXY_FACTORY.reflectionProxy(PlayerProxy.class);
+    private static final ServerPlayerProxy SERVER_PLAYER = PROXY_FACTORY.reflectionProxy(ServerPlayerProxy.class);
+    private static final PacketListenerProxy PACKET_LISTENER = PROXY_FACTORY.reflectionProxy(PacketListenerProxy.class);
+    private static final OpenScreenPacketProxy OPEN_SCREEN_PACKET = PROXY_FACTORY.reflectionProxy(OpenScreenPacketProxy.class);
+    private static final AbstractContainerMenuProxy CONTAINER_MENU = PROXY_FACTORY.reflectionProxy(AbstractContainerMenuProxy.class);
+    private static final MenuTypeProxy MENU_TYPE = PROXY_FACTORY.reflectionProxy(MenuTypeProxy.class);
 
     @Override
     public boolean updateMenu(@NotNull HumanEntity player, @Nullable InventoryType type, int size, @Nullable Component title, boolean refreshData) {
-        ServerPlayer sp = ((CraftPlayer) player).getHandle();
+        Object sp = CRAFT_PLAYER.getHandle(player);
+        Object containerMenu = PLAYER.containerMenu(sp);
 
-        MenuType<?> menuType = type != null ? getNotchInventoryType(type, size) : sp.containerMenu.getType();
-        net.minecraft.network.chat.Component menuTitle = title != null ? PaperAdventure.asVanilla(title) : sp.containerMenu.getTitle();
+        Object menuType = type != null ? getNotchInventoryType(type, size) : CONTAINER_MENU.getType(containerMenu);
+        Object menuTitle = title != null ? PAPER_ADVENTURE.asVanilla(title) : CONTAINER_MENU.getTitle(containerMenu);
 
-        ClientboundOpenScreenPacket packet = new ClientboundOpenScreenPacket(sp.containerMenu.containerId, menuType, menuTitle);
-        sp.connection.send(packet);
-        if (refreshData) sp.containerMenu.sendAllDataToRemote();
+        Object packet = OPEN_SCREEN_PACKET.create(CONTAINER_MENU.containerId(containerMenu), menuType, menuTitle);
+        PACKET_LISTENER.send(SERVER_PLAYER.connection(sp), packet);
+        if (refreshData) CONTAINER_MENU.sendAllDataToRemote(containerMenu);
         return true;
     }
 
     @Override
     public InventoryView openInventory(@NotNull HumanEntity player, @NotNull Inventory inventory, @NotNull InventoryType type, int size, @NotNull Component title) {
-        ServerPlayer sp = ((CraftPlayer) player).getHandle();
-        MenuType<?> menuType = getNotchInventoryType(type, size);
+        Object sp = CRAFT_PLAYER.getHandle(player);
+        Object menuType = getNotchInventoryType(type, size);
 
         return openCustomInventory(inventory, sp, menuType, title);
     }
 
-    private static InventoryView openCustomInventory(Inventory inventory, ServerPlayer player, MenuType<?> windowType, Component title) {
-        AbstractContainerMenu container = new CraftContainer(inventory, player, player.nextContainerCounter());
-        AbstractContainerMenu containerMenu = CraftEventFactory.callInventoryOpenEvent(player, container);
+    private static InventoryView openCustomInventory(Inventory inventory, Object player, Object windowType, Component title) {
+        Object container = CRAFT_CONTAINER.create(inventory, player, SERVER_PLAYER.nextContainerCounter(player));
+        Object containerMenu = CRAFT_EVENT_FACTORY.callInventoryOpenEvent(player, container);
         if (containerMenu != null) {
-
-            if (!player.isImmobile()) {
-                player.connection.send(new ClientboundOpenScreenPacket(containerMenu.containerId, windowType, PaperAdventure.asVanilla(title)));
+            if (!PLAYER.isImmobile(player)) {
+                Object packet = OPEN_SCREEN_PACKET.create(
+                        CONTAINER_MENU.containerId(containerMenu),
+                        windowType,
+                        PAPER_ADVENTURE.asVanilla(title)
+                );
+                PACKET_LISTENER.send(SERVER_PLAYER.connection(player), packet);
             }
 
-            player.containerMenu = containerMenu;
-            player.initMenu(containerMenu);
+            PLAYER.containerMenu(player, containerMenu);
+            SERVER_PLAYER.initMenu(player, containerMenu);
 
-            return containerMenu.getBukkitView();
+            return CONTAINER_MENU.getBukkitView(containerMenu);
         }
 
         return null;
     }
 
-    public static MenuType<?> getNotchInventoryType(InventoryType type, int size) {
+    public static Object getNotchInventoryType(InventoryType type, int size) {
         return switch (type) {
             case PLAYER, CHEST, ENDER_CHEST, BARREL -> switch (size) {
-                case 9 -> MenuType.GENERIC_9x1;
-                case 18 -> MenuType.GENERIC_9x2;
-                case 27 -> MenuType.GENERIC_9x3;
-                case 36, 41 -> MenuType.GENERIC_9x4;
-                case 45 -> MenuType.GENERIC_9x5;
-                default -> MenuType.GENERIC_9x6;
+                case 9 -> MENU_TYPE.GENERIC_9x1();
+                case 18 -> MENU_TYPE.GENERIC_9x2();
+                case 27 -> MENU_TYPE.GENERIC_9x3();
+                case 36, 41 -> MENU_TYPE.GENERIC_9x4();
+                case 45 -> MENU_TYPE.GENERIC_9x5();
+                default -> MENU_TYPE.GENERIC_9x6();
             };
-            case WORKBENCH -> MenuType.CRAFTING;
-            case FURNACE -> MenuType.FURNACE;
-            case DISPENSER, DROPPER -> MenuType.GENERIC_3x3;
-            case ENCHANTING -> MenuType.ENCHANTMENT;
-            case BREWING -> MenuType.BREWING_STAND;
-            case BEACON -> MenuType.BEACON;
-            case ANVIL -> MenuType.ANVIL;
-            case HOPPER -> MenuType.HOPPER;
-            case SHULKER_BOX -> MenuType.SHULKER_BOX;
-            case BLAST_FURNACE -> MenuType.BLAST_FURNACE;
-            case LECTERN -> MenuType.LECTERN;
-            case SMOKER -> MenuType.SMOKER;
-            case LOOM -> MenuType.LOOM;
-            case CARTOGRAPHY -> MenuType.CARTOGRAPHY_TABLE;
-            case GRINDSTONE -> MenuType.GRINDSTONE;
-            case STONECUTTER -> MenuType.STONECUTTER;
-            case SMITHING -> MenuType.SMITHING;
+            case WORKBENCH -> MENU_TYPE.CRAFTING();
+            case FURNACE -> MENU_TYPE.FURNACE();
+            case DISPENSER, DROPPER -> MENU_TYPE.GENERIC_3x3();
+            case ENCHANTING -> MENU_TYPE.ENCHANTMENT();
+            case BREWING -> MENU_TYPE.BREWING_STAND();
+            case BEACON -> MENU_TYPE.BEACON();
+            case ANVIL -> MENU_TYPE.ANVIL();
+            case HOPPER -> MENU_TYPE.HOPPER();
+            case SHULKER_BOX -> MENU_TYPE.SHULKER_BOX();
+            case BLAST_FURNACE -> MENU_TYPE.BLAST_FURNACE();
+            case LECTERN -> MENU_TYPE.LECTERN();
+            case SMOKER -> MENU_TYPE.SMOKER();
+            case LOOM -> MENU_TYPE.LOOM();
+            case CARTOGRAPHY -> MENU_TYPE.CARTOGRAPHY_TABLE();
+            case GRINDSTONE -> MENU_TYPE.GRINDSTONE();
+            case STONECUTTER -> MENU_TYPE.STONECUTTER();
+            case SMITHING -> MENU_TYPE.SMITHING();
             case CREATIVE, CRAFTING, MERCHANT ->
                     throw new IllegalArgumentException("Can't open a " + type + " inventory!");
-            default -> MenuType.GENERIC_9x3;
+            default -> MENU_TYPE.GENERIC_9x3();
         };
+    }
+
+    @Proxies(className = "io.papermc.paper.adventure.PaperAdventure")
+    interface PaperAdventureProxy {
+        @Static
+        Object asVanilla(Component component);
+    }
+
+    @Proxies(className = "org.bukkit.craftbukkit.v1_19_R1.entity.CraftPlayer")
+    interface CraftPlayerProxy {
+        Object getHandle(HumanEntity player);
+    }
+
+    @Proxies(className = "org.bukkit.craftbukkit.v1_19_R1.event.CraftEventFactory")
+    interface CraftEventFactoryProxy {
+        @Static
+        Object callInventoryOpenEvent(
+                @Type(className = "net.minecraft.server.level.ServerPlayer") Object player,
+                @Type(className = "net.minecraft.world.inventory.AbstractContainerMenu") Object container
+        );
+    }
+
+    @Proxies(className = "org.bukkit.craftbukkit.v1_19_R1.inventory.CraftContainer")
+    interface CraftContainerProxy {
+        @ConstructorInvoker
+        Object create(
+                Inventory inventory,
+                @Type(className = "net.minecraft.world.entity.player.Player") Object player,
+                int containerId
+        );
+    }
+
+    @Proxies(className = "net.minecraft.world.entity.player.Player")
+    interface PlayerProxy {
+        @FieldGetter("containerMenu")
+        Object containerMenu(Object player);
+
+        @FieldSetter("containerMenu")
+        void containerMenu(Object player, @Type(className = "net.minecraft.world.inventory.AbstractContainerMenu") Object container);
+
+        boolean isImmobile(Object player);
+    }
+
+    @Proxies(className = "net.minecraft.server.level.ServerPlayer")
+    interface ServerPlayerProxy {
+        @FieldGetter("connection")
+        Object connection(Object serverPlayer);
+
+        int nextContainerCounter(Object serverPlayer);
+
+        void initMenu(Object serverPlayer, @Type(className = "net.minecraft.world.inventory.AbstractContainerMenu") Object menu);
+    }
+
+    @Proxies(className = "net.minecraft.server.network.ServerGamePacketListenerImpl")
+    interface PacketListenerProxy {
+        void send(Object connection, @Type(className = "net.minecraft.network.protocol.Packet") Object packet);
+    }
+
+    @Proxies(className = "net.minecraft.network.protocol.game.ClientboundOpenScreenPacket")
+    interface OpenScreenPacketProxy {
+        @ConstructorInvoker
+        Object create(
+                int containerId,
+                @Type(className = "net.minecraft.world.inventory.MenuType") Object menuType,
+                @Type(className = "net.minecraft.network.chat.Component") Object title
+        );
+    }
+
+    @Proxies(className = "net.minecraft.world.inventory.AbstractContainerMenu")
+    interface AbstractContainerMenuProxy {
+        @FieldGetter("containerId")
+        int containerId(Object menu);
+
+        Object getType(Object menu);
+
+        Object getTitle(Object menu);
+
+        void sendAllDataToRemote(Object menu);
+
+        InventoryView getBukkitView(Object menu);
+    }
+
+    @Proxies(className = "net.minecraft.world.inventory.MenuType")
+    interface MenuTypeProxy {
+        @Static @FieldGetter("GENERIC_9x1") Object GENERIC_9x1();
+        @Static @FieldGetter("GENERIC_9x2") Object GENERIC_9x2();
+        @Static @FieldGetter("GENERIC_9x3") Object GENERIC_9x3();
+        @Static @FieldGetter("GENERIC_9x4") Object GENERIC_9x4();
+        @Static @FieldGetter("GENERIC_9x5") Object GENERIC_9x5();
+        @Static @FieldGetter("GENERIC_9x6") Object GENERIC_9x6();
+        @Static @FieldGetter("CRAFTING") Object CRAFTING();
+        @Static @FieldGetter("FURNACE") Object FURNACE();
+        @Static @FieldGetter("GENERIC_3x3") Object GENERIC_3x3();
+        @Static @FieldGetter("ENCHANTMENT") Object ENCHANTMENT();
+        @Static @FieldGetter("BREWING_STAND") Object BREWING_STAND();
+        @Static @FieldGetter("BEACON") Object BEACON();
+        @Static @FieldGetter("ANVIL") Object ANVIL();
+        @Static @FieldGetter("HOPPER") Object HOPPER();
+        @Static @FieldGetter("SHULKER_BOX") Object SHULKER_BOX();
+        @Static @FieldGetter("BLAST_FURNACE") Object BLAST_FURNACE();
+        @Static @FieldGetter("LECTERN") Object LECTERN();
+        @Static @FieldGetter("SMOKER") Object SMOKER();
+        @Static @FieldGetter("LOOM") Object LOOM();
+        @Static @FieldGetter("CARTOGRAPHY_TABLE") Object CARTOGRAPHY_TABLE();
+        @Static @FieldGetter("GRINDSTONE") Object GRINDSTONE();
+        @Static @FieldGetter("STONECUTTER") Object STONECUTTER();
+        @Static @FieldGetter("SMITHING") Object SMITHING();
     }
 }
